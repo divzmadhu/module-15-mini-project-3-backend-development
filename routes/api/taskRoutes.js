@@ -89,4 +89,83 @@ router.get("/projects/:projectId/tasks", async (req, res) => {
   }
 });
 
+// 9. Update a task
+router.put("/tasks/:taskId", async (req, res) => {
+  try {
+    // 9.1 Find the task using the task ID from the URL
+    const task = await Task.findById(req.params.taskId);
+
+    // 9.2 Check whether the task exists
+    if (!task) {
+      return res.status(404).json({
+        message: "Task not found.",
+      });
+    }
+
+    // 9.3 Find the project to which the task belongs
+    const project = await Project.findById(task.project);
+
+    // 9.4 Check whether the logged-in user owns the project
+    if (!project || project.user.toString() !== req.user._id) {
+      return res.status(403).json({
+        message: "You are not authorized to update this task.",
+      });
+    }
+
+    // 9.5 Update the task fields
+    task.title = req.body.title ?? task.title;
+    task.description = req.body.description ?? task.description;
+    task.status = req.body.status ?? task.status;
+
+    // 9.6 Save the updated task
+    await task.save();
+
+    // 9.7 Return the updated task
+    res.status(200).json(task);
+  } catch (error) {
+    res.status(500).json({
+      message: "Error updating task.",
+      error: error.message,
+    });
+  }
+});
+
+// 10. Delete a task
+router.delete("/tasks/:taskId", async (req, res) => {
+  try {
+    // 10.1 Find the task using the task ID from the URL
+    const task = await Task.findById(req.params.taskId);
+
+    // 10.2 Check whether the task exists
+    if (!task) {
+      return res.status(404).json({
+        message: "Task not found.",
+      });
+    }
+
+    // 10.3 Find the project to which the task belongs
+    const project = await Project.findById(task.project);
+
+    // 10.4 Check whether the logged-in user owns the project
+    if (!project || project.user.toString() !== req.user._id) {
+      return res.status(403).json({
+        message: "You are not authorized to delete this task.",
+      });
+    }
+
+    // 10.5 Delete the task from MongoDB
+    await Task.findByIdAndDelete(req.params.taskId);
+
+    // 10.6 Return a success message
+    res.status(200).json({
+      message: "Task deleted successfully.",
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error deleting task.",
+      error: error.message,
+    });
+  }
+});
+
 export default router;
