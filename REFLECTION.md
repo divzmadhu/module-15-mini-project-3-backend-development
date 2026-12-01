@@ -145,289 +145,289 @@ The following additional scenarios were also tested:
 
 ## 6. API Testing and Screenshots
 
-The API endpoints were tested using Postman with two separate users, Student A and Student B.
+I tested the API endpoints using Postman to check whether the different operations were working as expected. I used two separate accounts, Student A and Student B, to test user registration, login, project management, task management, and ownership-based authorization.
 
-Both users were registered and logged in independently. Each user received a JWT token, which was used when testing the protected project and task endpoints.
+For the protected routes, I used the JWT token received after logging in. I also tested invalid login attempts, duplicate registration, requests without authentication, and attempts to access or modify another user's projects and tasks.
 
-The tests covered successful operations, invalid login attempts, missing authentication, and attempts to access another user's data.
+The screenshots below show the requests and responses from these tests.
 
 ### 6.1 Server and MongoDB Connection
 
-The application was started after configuring the MongoDB connection and Express server.
+**Description:** Started the Express server and checked whether it connected successfully to MongoDB.
 
-**Expected Result:** The database should connect successfully and the server should start on the configured port.
+**Expected Result:** MongoDB should connect successfully, and the Express server should start on port 3000.
 
 **Actual Result:** MongoDB connected successfully, and the server started on port 3000.
 
 ![Server and MongoDB Connection](screenshots/01-server-mongodb-connection.png)
 
-### 6.2 Successful Registration of Student A
+### 6.2 User Registration – Student A
 
-Student A was registered using `POST /api/users/register`.
+**Description:** Registered Student A using the `/api/users/register` endpoint.
 
-**Expected Result:** `201 Created`
+**Expected Result:** The user should be created successfully, and the response should contain the user's details without exposing the password.
 
-**Actual Result:** Student A was successfully registered.
+**Actual Result:** Student A was registered successfully, and the API returned the new user's details.
 
-![User Registration](screenshots/02-user-registration-success.png)
+![User Registration Student A](screenshots/02-user-registration-success.png)
 
-### 6.3 Successful Login of Student A
+### 6.3 User Login – Student A
 
-Student A logged in using `POST /api/users/login`.
+**Description:** Logged in as Student A using the `/api/users/login` endpoint.
 
-**Expected Result:** `200 OK` with a JWT token.
+**Expected Result:** The API should verify the credentials and return a JWT token.
 
-**Actual Result:** Login was successful, and a JWT token was generated.
+**Actual Result:** Student A logged in successfully and received a JWT token.
 
-![User Login](screenshots/03-user-login-jwt.png)
+![User Login Student A](screenshots/03-user-login-jwt.png)
 
 ### 6.4 Duplicate User Registration
 
-An attempt was made to register an existing user again.
+**Description:** Attempted to register an account using an email address or username that was already registered.
 
-**Expected Result:** `400 Bad Request`
+**Expected Result:** The API should reject the duplicate registration request.
 
-**Actual Result:** The application rejected the duplicate registration.
+**Actual Result:** The API returned a `400 Bad Request` response indicating that the user already exists.
 
-![Duplicate Registration](screenshots/04-duplicate-user-registration.png)
+![Duplicate User Registration](screenshots/04-duplicate-user-registration.png)
 
 ### 6.5 Login with Incorrect Password
 
-An incorrect password was used while attempting to log in.
+**Description:** Attempted to log in using Student A's email address with an incorrect password.
 
-**Expected Result:** `400 Bad Request`
+**Expected Result:** The API should reject the login attempt and return a generic authentication error.
 
-**Actual Result:** The application rejected the login attempt and returned a generic authentication error.
+**Actual Result:** The API returned a `400 Bad Request` response with an incorrect email or password message.
 
-![Incorrect Password](screenshots/05-login-incorrect-password.png)
+![Login with Incorrect Password](screenshots/05-login-incorrect-password.png)
 
-### 6.6 Login with a Non-Existing User
+### 6.6 Login with Nonexistent User
 
-A login attempt was made using an email address that had not been registered.
+**Description:** Attempted to log in using an email address that was not registered.
 
-**Expected Result:** `400 Bad Request`
+**Expected Result:** The API should reject the login attempt without revealing whether the email address exists.
 
-**Actual Result:** The application rejected the login attempt.
+**Actual Result:** The API returned a `400 Bad Request` response with the same generic incorrect email or password message.
 
-![Non-Existing User Login](screenshots/06-login-nonexistent-user.png)
+![Login with Nonexistent User](screenshots/06-login-nonexistent-user.png)
 
-### 6.7 Successful Registration of Student B
+### 6.7 User Registration – Student B
 
-Student B was registered using a different username and email address.
+**Description:** Registered a second account, Student B, to test whether different users could manage their own projects and tasks.
 
-**Expected Result:** `201 Created`
+**Expected Result:** Student B should be registered successfully with a separate user account.
 
-**Actual Result:** Student B was successfully registered.
+**Actual Result:** Student B was registered successfully.
 
-![Student B Registration](screenshots/07-user-registration-student-b.png)
+![User Registration Student B](screenshots/07-user-registration-student-b.png)
 
-### 6.8 Successful Login of Student B
+### 6.8 User Login – Student B
 
-Student B logged in independently using their registered credentials.
+**Description:** Logged in as Student B to obtain a separate JWT token.
 
-**Expected Result:** `200 OK` with a separate JWT token.
+**Expected Result:** The API should authenticate Student B and return a JWT token associated with that account.
 
-**Actual Result:** Student B successfully logged in and received a JWT token.
+**Actual Result:** Student B logged in successfully and received a JWT token.
 
-![Student B Login](screenshots/08-user-login-student-b.png)
+![User Login Student B](screenshots/08-user-login-student-b.png)
 
-### 6.9 Create a Project as Student A
+### 6.9 Create Project – Student A
 
-Student A created a project using `POST /api/projects`.
+**Description:** Created a project while logged in as Student A.
 
-**Expected Result:** `201 Created`
+**Expected Result:** The project should be created successfully and associated with Student A's user ID.
 
-**Actual Result:** The project was successfully created and associated with Student A.
+**Actual Result:** Student A successfully created a project.
 
 ![Create Project Student A](screenshots/09-create-project-student-a.png)
 
-### 6.10 Create a Project as Student B
+### 6.10 Create Project – Student B
 
-Student B created a separate project using their own JWT token.
+**Description:** Created a separate project while logged in as Student B.
 
-**Expected Result:** `201 Created`
+**Expected Result:** The project should be created successfully and associated with Student B's user ID.
 
-**Actual Result:** Student B's project was successfully created.
+**Actual Result:** Student B successfully created a project.
 
 ![Create Project Student B](screenshots/10-create-project-student-b.png)
 
-### 6.11 Retrieve Projects as Student A
+### 6.11 Get Projects – Student A
 
-Student A sent a `GET /api/projects` request.
+**Description:** Retrieved the projects while logged in as Student A.
 
-**Expected Result:** `200 OK`, returning only Student A's projects.
+**Expected Result:** The API should return only the projects belonging to Student A.
 
-**Actual Result:** Student A successfully retrieved their own projects.
+**Actual Result:** The API returned Student A's projects.
 
 ![Get Projects Student A](screenshots/11-get-projects-student-a.png)
 
-### 6.12 Retrieve Projects as Student B
+### 6.12 Get Projects – Student B
 
-Student B sent a `GET /api/projects` request using their own token.
+**Description:** Retrieved the projects while logged in as Student B.
 
-**Expected Result:** `200 OK`, returning only Student B's projects.
+**Expected Result:** The API should return only the projects belonging to Student B.
 
-**Actual Result:** Student B successfully retrieved their own projects.
+**Actual Result:** The API returned Student B's projects.
 
 ![Get Projects Student B](screenshots/12-get-projects-student-b.png)
 
-### 6.13 Retrieve a Project by ID
+### 6.13 Get Project by ID – Student A
 
-Student A retrieved one of their projects using `GET /api/projects/:id`.
+**Description:** Retrieved one of Student A's projects using its project ID.
 
-**Expected Result:** `200 OK`
+**Expected Result:** The API should return the requested project if it belongs to the authenticated user.
 
-**Actual Result:** The requested project was successfully retrieved.
+**Actual Result:** Student A successfully retrieved the project.
 
-![Get Project by ID](screenshots/13-get-project-by-id-student-a.png)
+![Get Project by ID Student A](screenshots/13-get-project-by-id-student-a.png)
 
-### 6.14 Attempt to Access Another User's Project
+### 6.14 Unauthorized Project Access – Student B
 
-Student B attempted to access a project belonging to Student A.
+**Description:** Attempted to access Student A's project using Student B's authentication token.
 
-**Expected Result:** `403 Forbidden`
+**Expected Result:** The API should reject the request because Student B does not own the project.
 
-**Actual Result:** The application rejected the request because Student B did not own the project.
+**Actual Result:** The API returned a `403 Forbidden` response.
 
-![Unauthorized Project Access](screenshots/14-unauthorized-project-access-student-b.png)
+![Unauthorized Project Access Student B](screenshots/14-unauthorized-project-access-student-b.png)
 
-### 6.15 Update a Project as Student A
+### 6.15 Update Project – Student A
 
-Student A updated their own project using `PUT /api/projects/:id`.
+**Description:** Updated one of Student A's own projects.
 
-**Expected Result:** `200 OK`
+**Expected Result:** The API should update the project successfully when the authenticated user is its owner.
 
-**Actual Result:** The project was successfully updated.
+**Actual Result:** Student A successfully updated the project.
 
-![Update Project](screenshots/15-update-project-student-a.png)
+![Update Project Student A](screenshots/15-update-project-student-a.png)
 
-### 6.16 Attempt to Update Another User's Project
+### 6.16 Unauthorized Project Update – Student B
 
-Student B attempted to update Student A's project.
+**Description:** Attempted to update Student A's project using Student B's authentication token.
 
-**Expected Result:** `403 Forbidden`
+**Expected Result:** The API should prevent Student B from updating another user's project.
 
-**Actual Result:** The application rejected the update because Student B was not the project owner.
+**Actual Result:** The API rejected the request with a `403 Forbidden` response.
 
-![Unauthorized Project Update](screenshots/16-unauthorized-project-update-student-b.png)
+![Unauthorized Project Update Student B](screenshots/16-unauthorized-project-update-student-b.png)
 
-### 6.17 Delete a Project as Student A
+### 6.17 Delete Project – Student A
 
-Student A deleted their own project using `DELETE /api/projects/:id`.
+**Description:** Deleted one of Student A's own projects.
 
-**Expected Result:** `200 OK`
+**Expected Result:** The API should delete the project successfully when the authenticated user is its owner.
 
-**Actual Result:** Student A successfully deleted their project.
+**Actual Result:** Student A successfully deleted the project.
 
-![Delete Project](screenshots/17-delete-project-student-a.png)
+![Delete Project Student A](screenshots/17-delete-project-student-a.png)
 
-### 6.18 Create a Test Project for Deletion Authorization
+### 6.18 Create Test Project for Unauthorized Delete
 
-Student A created another project to test whether another user could delete it.
+**Description:** Created another project as Student A to use for testing unauthorized deletion by Student B.
 
-**Expected Result:** `201 Created`
+**Expected Result:** The project should be created successfully so that its ID can be used in the authorization test.
 
-**Actual Result:** The test project was successfully created.
+**Actual Result:** Student A successfully created the test project.
 
-![Create Test Project](screenshots/18-create-delete-test-project-student-a.png)
+![Create Test Project Student A](screenshots/18-create-delete-test-project-student-a.png)
 
-### 6.19 Attempt to Delete Another User's Project
+### 6.19 Unauthorized Project Delete – Student B
 
-Student B attempted to delete the test project belonging to Student A.
+**Description:** Attempted to delete Student A's test project using Student B's authentication token.
 
-**Expected Result:** `403 Forbidden`
+**Expected Result:** The API should prevent Student B from deleting another user's project.
 
-**Actual Result:** The application rejected the deletion request because Student B did not own the project.
+**Actual Result:** The API rejected the request with a `403 Forbidden` response.
 
-![Unauthorized Project Delete](screenshots/19-unauthorized-project-delete-student-b.png)
+![Unauthorized Project Delete Student B](screenshots/19-unauthorized-project-delete-student-b.png)
 
-### 6.20 Create a Task as Student A
+### 6.20 Create Task – Student A
 
-Student A created a task within their project using `POST /api/projects/:projectId/tasks`.
+**Description:** Created a task under one of Student A's projects.
 
-**Expected Result:** `201 Created`
+**Expected Result:** The task should be created successfully and associated with the selected project.
 
-**Actual Result:** The task was successfully created and associated with its parent project.
+**Actual Result:** Student A successfully created the task.
 
-![Create Task](screenshots/20-create-task-student-a.png)
+![Create Task Student A](screenshots/20-create-task-student-a.png)
 
-### 6.21 Retrieve Project Tasks as Student A
+### 6.21 Get Project Tasks – Student A
 
-Student A retrieved the tasks belonging to their project using `GET /api/projects/:projectId/tasks`.
+**Description:** Retrieved the tasks belonging to one of Student A's projects.
 
-**Expected Result:** `200 OK`
+**Expected Result:** The API should return the tasks associated with the selected project after verifying project ownership.
 
-**Actual Result:** Student A successfully retrieved their project tasks.
+**Actual Result:** Student A successfully retrieved the project's tasks.
 
-![Get Project Tasks](screenshots/21-get-project-tasks-student-a.png)
+![Get Project Tasks Student A](screenshots/21-get-project-tasks-student-a.png)
 
-### 6.22 Attempt to Retrieve Another User's Project Tasks
+### 6.22 Unauthorized Get Tasks – Student B
 
-Student B attempted to retrieve tasks belonging to Student A's project.
+**Description:** Attempted to retrieve the tasks belonging to Student A's project using Student B's authentication token.
 
-**Expected Result:** `403 Forbidden`
+**Expected Result:** The API should reject the request because Student B does not own the parent project.
 
-**Actual Result:** The application rejected the request because Student B did not own the parent project.
+**Actual Result:** The API returned a `403 Forbidden` response.
 
-![Unauthorized Get Tasks](screenshots/22-unauthorized-get-tasks-student-b.png)
+![Unauthorized Get Tasks Student B](screenshots/22-unauthorized-get-tasks-student-b.png)
 
-### 6.23 Update a Task as Student A
+### 6.23 Update Task – Student A
 
-Student A updated their own task using `PUT /api/tasks/:taskId`.
+**Description:** Updated one of the tasks belonging to Student A's project.
 
-**Expected Result:** `200 OK`
+**Expected Result:** The API should update the task successfully after verifying that Student A owns the parent project.
 
-**Actual Result:** The task was successfully updated.
+**Actual Result:** Student A successfully updated the task.
 
-![Update Task](screenshots/23-update-task-student-a.png)
+![Update Task Student A](screenshots/23-update-task-student-a.png)
 
-### 6.24 Attempt to Update Another User's Task
+### 6.24 Unauthorized Task Update – Student B
 
-Student B attempted to update a task belonging to Student A.
+**Description:** Attempted to update Student A's task using Student B's authentication token.
 
-**Expected Result:** `403 Forbidden`
+**Expected Result:** The API should prevent Student B from modifying a task belonging to another user's project.
 
-**Actual Result:** The application rejected the update because Student B did not own the parent project.
+**Actual Result:** The API rejected the request with a `403 Forbidden` response.
 
-![Unauthorized Task Update](screenshots/24-unauthorized-task-update-student-b.png)
+![Unauthorized Task Update Student B](screenshots/24-unauthorized-task-update-student-b.png)
 
-### 6.25 Delete a Task as Student A
+### 6.25 Delete Task – Student A
 
-Student A deleted their own task using `DELETE /api/tasks/:taskId`.
+**Description:** Deleted one of Student A's own tasks.
 
-**Expected Result:** `200 OK`
+**Expected Result:** The API should delete the task successfully after verifying ownership of its parent project.
 
-**Actual Result:** The task was successfully deleted.
+**Actual Result:** Student A successfully deleted the task.
 
-![Delete Task](screenshots/25-delete-task-student-a.png)
+![Delete Task Student A](screenshots/25-delete-task-student-a.png)
 
-### 6.26 Create Another Task for Deletion Authorization Testing
+### 6.26 Create Test Task for Unauthorized Delete
 
-Student A created a separate task to test whether Student B could delete it.
+**Description:** Created another task under Student A's project to test whether Student B could delete it.
 
-**Expected Result:** `201 Created`
+**Expected Result:** The task should be created successfully so that its ID can be used in the unauthorized deletion test.
 
-**Actual Result:** The test task was successfully created.
+**Actual Result:** Student A successfully created the test task.
 
-![Create Task for Delete Test](screenshots/26-create-task-for-delete-test-student-a.png)
+![Create Test Task Student A](screenshots/26-create-task-for-delete-test-student-a.png)
 
-### 6.27 Attempt to Delete Another User's Task
+### 6.27 Unauthorized Task Delete – Student B
 
-Student B attempted to delete the test task belonging to Student A.
+**Description:** Attempted to delete Student A's test task using Student B's authentication token.
 
-**Expected Result:** `403 Forbidden`
+**Expected Result:** The API should prevent Student B from deleting a task belonging to another user's project.
 
-**Actual Result:** The application rejected the deletion request because Student B did not own the parent project.
+**Actual Result:** The API rejected the request with a `403 Forbidden` response.
 
-![Unauthorized Task Delete](screenshots/27-unauthorized-task-delete-student-b.png)
+![Unauthorized Task Delete Student B](screenshots/27-unauthorized-task-delete-student-b.png)
 
-### 6.28 Update a Task Without an Authentication Token
+### 6.28 Unauthenticated Task Update
 
-The task update endpoint was tested without providing an Authorization Bearer token.
+**Description:** Attempted to update a task without providing an authentication token.
 
-**Expected Result:** `401 Unauthorized`
+**Expected Result:** The API should reject the request because authentication is required to access protected task routes.
 
-**Actual Result:** The application rejected the request because authentication was not provided.
+**Actual Result:** The API returned a `401 Unauthorized` response because no authentication token was provided.
 
 ![Unauthenticated Task Update](screenshots/28-unauthenticated-task-update.png)
 
@@ -436,6 +436,8 @@ The task update endpoint was tested without providing an Authorization Bearer to
 The Postman tests covered user authentication, project management, task management, and ownership validation.
 
 The tests confirmed that users could perform operations on their own data while requests involving another user's projects or tasks were rejected.
+
+The testing also confirmed that protected routes required a valid JWT token and that requests without authentication were rejected.
 
 ## 7. HTTP Status Codes and Their Meanings
 
