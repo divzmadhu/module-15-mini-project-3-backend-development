@@ -13,6 +13,9 @@ import userRoutes from "./routes/api/userRoutes.js";
 // 3.2 Import project routes
 import projectRoutes from "./routes/api/projectRoutes.js";
 
+// 3.3 Import task routes
+import taskRoutes from "./routes/api/taskRoutes.js";
+
 // 4. Create an Express application
 const app = express();
 
@@ -24,6 +27,9 @@ app.use("/api/users", userRoutes);
 
 // 5.2 Mount project routes
 app.use("/api/projects", projectRoutes);
+
+// 5.3 Mount task routes
+app.use("/api", taskRoutes);
 
 // 6. Define the port using environment variables
 const PORT = process.env.PORT || 3000;
