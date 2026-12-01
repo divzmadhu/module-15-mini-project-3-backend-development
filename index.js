@@ -7,11 +7,23 @@ import express from "express";
 // 3. Import the MongoDB connection function
 import connectDB from "./config/db.js";
 
+// 3.1 Import user routes
+import userRoutes from "./routes/api/userRoutes.js";
+
+// 3.2 Import project routes
+import projectRoutes from "./routes/api/projectRoutes.js";
+
 // 4. Create an Express application
 const app = express();
 
 // 5. Allow Express to read JSON data from incoming requests
 app.use(express.json());
+
+// 5.1 Mount user routes
+app.use("/api/users", userRoutes);
+
+// 5.2 Mount project routes
+app.use("/api/projects", projectRoutes);
 
 // 6. Define the port using environment variables
 const PORT = process.env.PORT || 3000;
